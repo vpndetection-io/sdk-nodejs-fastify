@@ -46,7 +46,7 @@
     },
     "dependencies": {
         "fastify-plugin": "^5.0.1",
-        "vpndetection": "^5.23.1"
+        "vpndetection": "^5.24.0"
     },
     "peerDependencies": {
         "fastify": "4.x || 5.x"
