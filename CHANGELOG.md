@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 2.0.3 are described by their release commits.
 
+## 3.0.0 - 2026-11-29
+
+### Breaking changes
+
+- Require vpndetection 6.0.0: a capped answer raises quota_exceeded, and the middleware fails open and logs it ([`89d1476`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/89d1476e8db9a33ef5b2f3a96ae845234a62a825))
+
+### Fixes
+
+- README and tests: a capped lookup fails open with no answer, and absent is not false ([`dcd8cdd`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/dcd8cdd063b41e2203992e8a24158ffba04ed7a6))
+
 ## 2.1.7 - 2026-11-29
 
 ### Features
