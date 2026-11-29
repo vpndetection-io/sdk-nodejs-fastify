@@ -206,6 +206,30 @@ test('onMissingField: throw becomes a 500 rather than a silent pass', async () =
     assert.equal((await call()).status, 500);
 });
 
+// A free key past its organization's full answers for the day gets the basics, with no is_vpn. The plugin
+// attaches the answer, whose isVpn reads false, and a condition on it never matches: it is a plan gap, reported
+// under onMissingField and a 500 under 'throw', where a lookup refusing the answer fails open with no verdict.
+test('an answer without is_vpn is attached and read as a plan gap for a condition on it', async () => {
+    const basics = { is_relay: false, is_tor: false, trial_expired: true };
+    const warnings = [];
+    const warn = stubClient(basics);
+    const call = await serve({
+        client: warn.client, ipSelector: fixedIp, blockCondition: { isVpn: true }, onWarn: (m) => warnings.push(m),
+    });
+    const res = await call();
+    assert.equal(res.status, 200);
+    assert.equal(res.body.error, null);
+    assert.equal(res.body.attached, true);
+    assert.equal(res.body.isVpn, false);
+    assert.equal(warnings.filter((m) => /blockCondition names isVpn,/.test(m)).length, 1, warnings.join('; '));
+
+    const strict = stubClient(basics);
+    const throwing = await serve({
+        client: strict.client, ipSelector: fixedIp, blockCondition: { isVpn: true }, onMissingField: 'throw',
+    });
+    assert.equal((await throwing()).status, 500);
+});
+
 // The test that matters. Every other assertion here would pass whether or not
 // the selector is right, because a direct connection has nothing to confuse.
 test('a forged X-Forwarded-For is ignored by default and honoured only on request', async () => {
