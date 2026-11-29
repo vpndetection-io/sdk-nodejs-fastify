@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 2.0.3 are described by their release commits.
 
+## 2.1.7 - 2026-11-29
+
+### Features
+
+- Require vpndetection 5.24.0: a free key's answer without is_vpn is read ([`5168626`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/51686264fa42af7bcba19a35e478e9a62359e5a3))
+
+### Fixes
+
+- README: the free plan, and what a free key's answers hold ([`b1bc4b6`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/b1bc4b653b4594583580b4529cd9401d9f15586a))
+
 ## 2.1.6 - 2026-11-28
 
 ### Fixes
