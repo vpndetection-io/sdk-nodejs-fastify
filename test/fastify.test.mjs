@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import net from 'node:net';
 import { createRequire } from 'node:module';
 import { after, test } from 'node:test';
 import os from 'node:os';
@@ -47,8 +48,9 @@ function stubClient(body = { is_vpn: true, vpn: { provider: 'nordvpn' } }) {
     return { client: client, asked: asked };
 }
 
-async function serve(options, fastifyOptions = {}) {
+async function serve(options, fastifyOptions = {}, configure = () => {}) {
     const app = Fastify(fastifyOptions);
+    configure(app);
     await app.register(vpndetection, options);
     app.get('/', async (request) => ({
         ip: request.vpndetection?.ip ?? null,
@@ -60,10 +62,28 @@ async function serve(options, fastifyOptions = {}) {
     await app.listen({ port: 0, host: '127.0.0.1' });
     servers.push(app);
     const base = `http://127.0.0.1:${app.server.address().port}`;
-    return async (headers = {}) => {
+    const call = async (headers = {}) => {
         const res = await fetch(`${base}/`, { headers: headers });
         return { status: res.status, body: await res.json().catch(() => null) };
     };
+    call.port = app.server.address().port;
+    return call;
+}
+
+// A request written to the socket by hand, so a header line can repeat: `fetch` folds a repeated header into
+// one before it is sent. `lines` are the header lines as sent, in order; the answer is the JSON body.
+async function rawGet(port, lines) {
+    const socket = net.connect(port, '127.0.0.1');
+    const chunks = [];
+    socket.on('data', (chunk) => chunks.push(chunk));
+    await new Promise((resolve, reject) => {
+        socket.on('connect', resolve);
+        socket.on('error', reject);
+    });
+    socket.write(['GET / HTTP/1.1', 'Host: 127.0.0.1', ...lines, 'Connection: close', '', ''].join('\r\n'));
+    await new Promise((resolve) => socket.on('close', resolve));
+    const text = Buffer.concat(chunks).toString('utf8');
+    return { status: Number(/^HTTP\/1\.1 (\d+)/.exec(text)[1]), body: JSON.parse(text.slice(text.indexOf('\r\n\r\n') + 4)) };
 }
 
 const fixedIp = () => PUBLIC_IP;
@@ -311,6 +331,33 @@ test('depth counts trusted hops from the right', async () => {
     const call = await serve({ client: client, ipSelector: xffIpSelector({ depth: 1 }) });
     await call({ 'x-forwarded-for': `${PUBLIC_IP}, 70.41.3.18, 150.172.238.178` });
     assert.deepEqual(asked, ['150.172.238.178']);
+});
+
+// RFC 9110 5.3: a repeated field line is one list. A visitor's forged line comes first and the proxy's second,
+// so the depth-1 selector must pick the proxy's entry from the second line, the last of the joined list. Fastify
+// reads `request.headers`, where Node's http parser has already joined the lines with ", ", so nothing here is
+// the plugin's own join: the test serves two real lines to prove it stays that way.
+test('a repeated X-Forwarded-For is one list, and depth 1 picks the proxy\'s entry', async () => {
+    const FORGED = '8.8.8.8';
+    const PROXY_ENTRY = '150.172.238.178';
+    for (const lines of [
+        [`X-Forwarded-For: ${FORGED}`, `X-Forwarded-For: ${PROXY_ENTRY}`],
+        [`X-Forwarded-For: ${FORGED}`, `X-Forwarded-For: 70.41.3.18, ${PROXY_ENTRY}`],
+    ]) {
+        const { client: client, asked: asked } = stubClient();
+        const seen = [];
+        const call = await serve({ client: client, ipSelector: xffIpSelector({ depth: 1 }) }, {}, (app) => {
+            app.addHook('onRequest', async (request) => {
+                seen.push(request.raw.rawHeaders.filter((h, i) => i % 2 === 0 && h.toLowerCase() === 'x-forwarded-for').length);
+            });
+        });
+        const res = await rawGet(call.port, lines);
+        assert.deepEqual(seen, [2], 'the request really carried two X-Forwarded-For lines');
+        assert.equal(res.status, 200);
+        assert.deepEqual(asked, [PROXY_ENTRY], `${lines.join(' | ')}: the proxy's entry, never the forged first line's`);
+        assert.equal(res.body.ip, PROXY_ENTRY);
+        assert.equal(res.body.isBogon, false, 'a public address, looked up rather than answered locally');
+    }
 });
 
 test('the default selector is request.ip', async () => {
