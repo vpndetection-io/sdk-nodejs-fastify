@@ -2,6 +2,14 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 2.0.3 are described by their release commits.
 
+## 3.0.1 - 2026-12-05
+
+### Features
+
+- Require vpndetection 6.1.0: ISP proxies, and a spent quota logged once a minute ([`ecb700e`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/ecb700e5c354c79da14885017c05865987a9a153))
+- ISP Proxy IP: name is_ispproxy and ispproxy in the README ([`bd87fc6`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/bd87fc69196e64f8475e370d0ff8e937e488a170))
+- Log a spent quota (429 quota_exceeded) once a minute ([`9e48a34`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/9e48a34fd17072f753381ec53a7d23be9ce6ac4c))
+
 ## 3.0.0 - 2026-11-29
 
 ### Breaking changes
