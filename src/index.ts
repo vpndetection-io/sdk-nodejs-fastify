@@ -34,8 +34,8 @@ export interface Options extends MiddlewareOptions<FastifyRequest> {
  * A lookup that fails - network, quota, an outage of ours - lets the request
  * through and records why on `request.vpndetection.error`, unless you set
  * `failClosed`. A key past its organization's quota is one: the client raises
- * `quota_exceeded`, no answer is attached and no condition is evaluated. An answer whose
- * `capReached` is true (none is today) is logged at error level (`onError`) at most once a minute.
+ * `quota_exceeded`, no answer is attached and no condition is evaluated, and it is logged at error level
+ * (`onError`) at most once a minute, as an answer whose `capReached` is true (none is today) is.
  *
  * Registered through `fastify-plugin`, so the decorator and the hook apply to
  * the instance you register it on rather than to a child Fastify would
