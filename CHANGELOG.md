@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 2.0.3 are described by their release commits.
 
+## 3.0.3 - 2026-12-19
+
+### Fixes
+
+- Require vpndetection 6.2.1: a bound with no number is refused at build ([`2b04a72`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/2b04a7255fa56813e9643864ec69a2294d201de7))
+
 ## 3.0.2 - 2026-12-10
 
 ### Features
