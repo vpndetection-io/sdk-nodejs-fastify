@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 2.0.3 are described by their release commits.
 
+## 3.0.4 - 2026-12-22
+
+### Fixes
+
+- Require vpndetection 6.2.2: non-public client addresses warn once ([`4b59045`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/4b590456c674a1266e57f4e47715a9784baf1024))
+
 ## 3.0.3 - 2026-12-19
 
 ### Fixes
