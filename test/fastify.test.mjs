@@ -557,18 +557,19 @@ test('builds as the README does, with the key set and unset', async () => {
 
             const app = Fastify({ trustProxy: 'loopback' });
             await app.register(vpndetection, { apiKey: process.env.VPNDETECTION_API_KEY });
-            app.get('/', async (request) => {
-                const { result } = request.vpndetection;
-                return result.isVpn ? 'Hello, VPN user' : 'Hello';
+            app.post('/votes', async (request, reply) => {
+                const result = request.vpndetection?.result;
+                if (result?.isVpn) return reply.code(401).send({ next: 'sign-in' });
+                return { counted: true, checked: Boolean(result) };
             });
             await app.listen({ port: 0, host: '127.0.0.1' });
             servers.push(app);
 
-            const res = await realFetch(`http://127.0.0.1:${app.server.address().port}/`, {
-                headers: { 'x-forwarded-for': PUBLIC_IP },
+            const res = await realFetch(`http://127.0.0.1:${app.server.address().port}/votes`, {
+                method: 'POST', headers: { 'x-forwarded-for': PUBLIC_IP },
             });
-            assert.equal(res.status, 200, `key ${key}`);
-            assert.equal(await res.text(), 'Hello, VPN user', `key ${key}`);
+            assert.equal(res.status, 401, `key ${key}`);
+            assert.deepEqual(await res.json(), { next: 'sign-in' }, `key ${key}`);
             assert.deepEqual(sent, [{
                 path: `/${PUBLIC_IP}`, auth: key === undefined ? null : `Bearer ${key}`,
                 agent: `vpndetection-nodejs/${BASE_VERSION}`,
