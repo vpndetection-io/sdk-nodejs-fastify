@@ -559,7 +559,9 @@ test('builds as the README does, with the key set and unset', async () => {
             await app.register(vpndetection, { apiKey: process.env.VPNDETECTION_API_KEY });
             app.post('/votes', async (request, reply) => {
                 const result = request.vpndetection?.result;
-                if (result?.isVpn) return reply.code(401).send({ next: 'sign-in' });
+                if (result?.isVpn) {
+                    return reply.code(401).send({ next: 'sign-in' });
+                }
                 return { counted: true, checked: Boolean(result) };
             });
             await app.listen({ port: 0, host: '127.0.0.1' });
