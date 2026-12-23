@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 2.0.3 are described by their release commits.
 
+## 3.0.5 - 2026-12-23
+
+### Fixes
+
+- Require vpndetection 6.2.3: its requests work under Deno ([`80dccdc`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/80dccdc80cb3ffa724bcd608081e22e0ba399098))
+
 ## 3.0.4 - 2026-12-22
 
 ### Fixes
