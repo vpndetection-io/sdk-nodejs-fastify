@@ -93,7 +93,7 @@ app.get('/results', showResults); // nobody is looked up here
 
 The prefix goes on the scope. Given to the plugin, it does nothing, and a warning says so.
 
-Scopes nest, and an inner one can be stricter. Hand both registrations one client, from the [`vpndetection` package](https://docs.vpndetection.io/integrations/nodejs?utm_source=readme&utm_medium=referral&utm_campaign=sdk-nodejs-fastify), so the second finds the first one's answer in the cache:
+Scopes nest, and an inner one can be stricter. Hand both registrations one client, from the [`vpndetection` package](https://docs.vpndetection.io/sdks/nodejs?utm_source=readme&utm_medium=referral&utm_campaign=sdk-nodejs-fastify), so the second finds the first one's answer in the cache:
 
 ```js
 const client = new VPNDetection({ apiKey: process.env.VPNDETECTION_API_KEY });
