@@ -121,7 +121,7 @@ blockCondition: [{ isTor: true }, { isVpn: true, location: { country: ['US', 'CA
 blockCondition: { bot: { categories: ['ai_training'] } }                                // crawlers that read the web to train AI
 ```
 
-A bot can have several `categories`, and one in common is enough. This third condition needs [a plan that answers `bot`](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=sdk-nodejs-fastify). On any other it matches nobody, and one warning tells you so. There's no warning when the object is there and only a detail in it isn't, such as `vpn.confidence`. Nor can a condition make an exception: `isRelay: false` is ignored, so "servers, but not iPhone users" is a job for the route. More of both in [what a block condition can say](https://docs.vpndetection.io/get-started/web-apps?utm_source=readme&utm_medium=referral&utm_campaign=sdk-nodejs-fastify#what-a-block-condition-can-say).
+A bot can have several `categories`, and one in common is enough. This third condition needs [a plan that answers `bot`](https://vpndetection.io/pricing?utm_source=readme&utm_medium=referral&utm_campaign=sdk-nodejs-fastify). On any other it matches nobody, and one warning tells you so, as it does for a detail missing inside an object, such as `vpn.confidence`. Nor can a condition make an exception: `isRelay: false` is ignored, so "servers, but not iPhone users" is a job for the route. More of both in [what a block condition can say](https://docs.vpndetection.io/get-started/web-apps?utm_source=readme&utm_medium=referral&utm_campaign=sdk-nodejs-fastify#what-a-block-condition-can-say).
 
 The visitor gets a `403` with `{"error":"access denied"}`. To answer in the shape of your other errors, throw one:
 
@@ -131,7 +131,7 @@ onBlocked: () => {
 },
 ```
 
-**An `onBlocked` has to throw, or call `reply.send()`.** If it only returns an object, or writes a line to the log, Fastify has seen no reply and carries on to the route, and the visitor you refused gets in. There is no `request.body` yet at that point either.
+**An `onBlocked` has to throw, or call `reply.send()`.** If it only returns an object, or writes a line to the log, it has sent nothing, so the visitor gets the default `403` instead and a warning says so once. When your answer comes later, from a timer say, return `reply`. There is no `request.body` yet at that point either.
 
 ## Send its messages to your logger
 
@@ -145,7 +145,7 @@ await app.register(vpndetection, {
 });
 ```
 
-Set an alert on the second. It gets one message, `quota_exceeded`, at most once a minute, for as long as your quota is used up. While that lasts, or when a lookup takes longer than 2.5 seconds, visitors go through with no condition applied. Other failures aren't logged for you: `request.vpndetection.error.kind` is `unauthorized` for a revoked key and `network` for a timeout, which is why the poll logs it with each vote. With `failClosed: true` they are all refused instead. [Which routes deserve that](https://docs.vpndetection.io/get-started/production?utm_source=readme&utm_medium=referral&utm_campaign=sdk-nodejs-fastify) depends on what a wrong guess costs you.
+Set an alert on the second. It gets `quota_exceeded` while your quota is used up, and `unauthorized` or `forbidden` while your key is refused, each at most once a minute. A timeout (`network`), a server error or a rate limit goes to `onWarn`, as often. While any of these lasts, visitors go through with no condition applied, and `request.vpndetection.error.kind` has the reason, which is why the poll logs it with each vote. With `failClosed: true` they are all refused instead. [Which routes deserve that](https://docs.vpndetection.io/get-started/production?utm_source=readme&utm_medium=referral&utm_campaign=sdk-nodejs-fastify) depends on what a wrong guess costs you.
 
 ## Don't refuse Google
 
