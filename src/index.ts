@@ -19,7 +19,9 @@ declare module 'fastify' {
 export interface Options extends MiddlewareOptions<FastifyRequest> {
     /**
      * How a blocked request is answered. Defaults to `403` with a short JSON
-     * body. Whatever you pass must send a reply.
+     * body. Whatever you pass must send a reply, or return `reply` when the
+     * answer comes later. One that finishes having sent nothing is answered
+     * with the default `403`, and you are warned once through `onWarn`.
      */
     onBlocked?: (request: FastifyRequest, reply: FastifyReply, lookup: Lookup) => unknown;
 }
@@ -48,6 +50,8 @@ export const vpndetection: FastifyPluginAsync<Options> = fp(
         warnUnknownOptions(options, Object.keys(ADAPTER_OPTIONS));
         const core = createCore<FastifyRequest>(options, defaultIpSelector, selectors.userAgentSelector);
         const onBlocked = options.onBlocked ?? refuse;
+        const onWarn = options.onWarn ?? ((message: string) => console.warn(message));
+        let warnedUnanswered = false;
 
         // Decorated up front so the property exists on every request object
         // rather than being added per request, which deoptimizes the shape
@@ -57,6 +61,38 @@ export const vpndetection: FastifyPluginAsync<Options> = fp(
             fastify.decorateRequest('vpndetection', undefined);
         }
 
+        // Fastify runs the route unless the response has ended by the time the hook returns, and it ignores
+        // what the hook returns, so an onBlocked that sends nothing would let the visitor in.
+        const answerBlocked = async (request: FastifyRequest, reply: FastifyReply, lookup: Lookup) => {
+            const answering = watchForAnswer(reply);
+            await onBlocked(request, reply, lookup);
+            if (!answering()) {
+                if (!warnedUnanswered) {
+                    warnedUnanswered = true;
+                    const message = '[vpndetection] onBlocked finished without sending a reply, so the request was '
+                        + 'refused with a 403. Send one from it, or return `reply` when the answer comes later '
+                        + '(logged once).';
+                    // An onWarn that throws, such as a logger's method without its logger, must not replace the 403.
+                    try {
+                        onWarn(message);
+                    } catch (err) {
+                        console.error(message, err);
+                    }
+                }
+                // What onBlocked set for a body it never sent would be applied to ours.
+                reply.removeHeader('content-length');
+                reply.removeHeader('content-encoding');
+                reply.type('application/json; charset=utf-8').serializer(JSON.stringify);
+                await refuse(request, reply);
+            }
+            // Waits for the response to end, which an async onSend hook or a stream delays.
+            await reply;
+            // Fastify 4 stops waiting when the visitor hangs up too, and would then run the route.
+            if (!reply.sent) {
+                reply.hijack();
+            }
+        };
+
         fastify.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
             const lookup = await core.evaluate(request);
             if (lookup === undefined) {
@@ -64,11 +100,7 @@ export const vpndetection: FastifyPluginAsync<Options> = fp(
             }
             request.vpndetection = lookup;
             if (lookup.blocked) {
-                // Returned, not just called: a `reply.send()` already ends the
-                // lifecycle, but an ASYNC onBlocked has not sent anything yet
-                // when the hook resolves, so without awaiting it the handler
-                // runs and answers the request it was meant to refuse.
-                return await onBlocked(request, reply, lookup);
+                return answerBlocked(request, reply, lookup);
             }
         });
     },
@@ -119,6 +151,26 @@ export const xffIpSelector: (options?: { depth?: number }) => IpSelector<Fastify
  */
 export const headerIpSelector: (name: string) => IpSelector<FastifyRequest>
     = selectors.headerIpSelector;
+
+// Says whether an answer is on its way. `reply.sent` is true only once the response has ended or was taken over,
+// so a call to `send` or `callNotFound` is noted as it happens.
+function watchForAnswer(reply: FastifyReply): () => boolean {
+    let called = false;
+    // Noted once the call returns: one that threw answered nothing.
+    const send = reply.send;
+    reply.send = function (this: FastifyReply, payload?: unknown) {
+        const sent = send.call(this, payload);
+        called = true;
+        return sent;
+    };
+    const callNotFound = reply.callNotFound;
+    reply.callNotFound = function (this: FastifyReply) {
+        const found = callNotFound.call(this);
+        called = true;
+        return found;
+    };
+    return () => called || reply.sent || reply.raw.headersSent;
+}
 
 function refuse(_request: FastifyRequest, reply: FastifyReply) {
     return reply.status(403).send({ error: 'access denied' });
