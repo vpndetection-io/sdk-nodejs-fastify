@@ -2,6 +2,17 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 2.0.3 are described by their release commits.
 
+## 3.0.6 - 2026-12-24
+
+### Features
+
+- Require vpndetection 6.3.0: failed lookups are logged, long User-Agents are cut, and Node resolution finds the types ([`7672594`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/7672594b2b9e1e96aad01398959842956e5141ee))
+
+### Fixes
+
+- Refuse with a 403 when onBlocked sends no reply ([`423fa49`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/423fa49cecea6be6673c07d473dbf647f89f3caa))
+- Answer a 500 with internal error alone when a block condition names a field your plan lacks ([`4e18b4c`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/4e18b4c544320d7ab229fedb680c4fb92802576d))
+
 ## 3.0.5 - 2026-12-23
 
 ### Fixes
