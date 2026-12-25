@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 2.0.3 are described by their release commits.
 
+## 3.0.7 - 2026-12-25
+
+### Features
+
+- Require vpndetection 6.4.0: an empty condition entry is refused, text that is no address is never looked up, and a withheld crawler agent is said ([`a4a866a`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/a4a866a79cc424595a19164e455b0d4b2b1c4614))
+
 ## 3.0.6 - 2026-12-24
 
 ### Features
