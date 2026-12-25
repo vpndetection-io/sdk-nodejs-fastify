@@ -473,6 +473,28 @@ test('a condition that constrains nothing is refused when the plugin registers',
     await app.close();
 });
 
+// Such an entry passed any answer, so a rule put together from optional settings refused every visitor.
+test('a condition list with an entry that names nothing is refused when the plugin registers', async () => {
+    for (const blockCondition of [[{ isVpn: true }, { isTor: false }], [{ isVpn: true }, {}]]) {
+        const app = Fastify();
+        await assert.rejects(
+            () => app.register(vpndetection, { apiKey: 'k', blockCondition: blockCondition }).ready(),
+            /blockCondition\[1\] constrains nothing/,
+        );
+        await app.close();
+    }
+});
+
+test('an onWarn that throws does not stop the app on a misspelled option', async (t) => {
+    t.mock.method(console, 'error', () => {});
+    const onWarn = () => {
+        throw new TypeError('this is undefined');
+    };
+    const app = Fastify();
+    await app.register(vpndetection, { apiKey: 'k', blockConditon: { isVpn: true }, onWarn: onWarn }).ready();
+    await app.close();
+});
+
 // Through vpndetection 5.19.0 each was taken, and every request then passed as a failed lookup.
 test('a timeout or retry count no lookup can run is refused when the plugin registers', async () => {
     for (const options of [{ timeoutMs: 0 }, { timeoutMs: NaN }, { retries: -1 }, { retries: 1.5 }]) {
