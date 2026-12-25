@@ -159,7 +159,7 @@ await app.register(vpndetection, {
 });
 ```
 
-This one refuses nobody except those pretending to be a crawler. The verdict takes a paid plan that answers it, and on any other a crawler is judged like everyone. In an hour, one address can have four crawler names checked, and a fifth isn't sent.
+This one refuses nobody except those pretending to be a crawler. The verdict takes a paid plan that answers it, and on any other a crawler is judged like everyone. In an hour, one address can have four crawler names checked, and a fifth isn't sent. `request.vpndetection.agentWithheld` is then `true`, so your own code can tell that apart from a plan without the verdict.
 
 ## Options
 
