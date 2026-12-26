@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 2.0.3 are described by their release commits.
 
+## 3.0.8 - 2026-12-26
+
+### Fixes
+
+- Require vpndetection 6.4.1: recognize 8 more crawlers, and refuse an unreadable userAgents key or null database metadata ([`104e658`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/104e658cc12fd639da9cc32eb52c97a042dbf9fd))
+
 ## 3.0.7 - 2026-12-25
 
 ### Features
