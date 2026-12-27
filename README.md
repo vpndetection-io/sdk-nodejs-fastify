@@ -145,7 +145,7 @@ await app.register(vpndetection, {
 });
 ```
 
-Set an alert on the second. It gets `quota_exceeded` while your quota is used up, and `unauthorized` or `forbidden` while your key is refused, each at most once a minute. A timeout (`network`), a server error or a rate limit goes to `onWarn`, as often. While any of these lasts, visitors go through with no condition applied, and `request.vpndetection.error.kind` has the reason, which is why the poll logs it with each vote. With `failClosed: true` they are all refused instead. [Which routes deserve that](https://docs.vpndetection.io/get-started/production?utm_source=readme&utm_medium=referral&utm_campaign=sdk-nodejs-fastify) depends on what a wrong guess costs you.
+Set an alert on the second. It gets `quota_exceeded` while your quota is used up, and `unauthorized` or `forbidden` while your key is refused, each at most once a minute. It also gets `bad_request` when your `baseUrl` answers 404. A timeout (`network`), a server error or a rate limit goes to `onWarn`, as often. While any of these lasts, visitors go through with no condition applied, and `request.vpndetection.error.kind` has the reason, which is why the poll logs it with each vote. With `failClosed: true` they are all refused instead. [Which routes deserve that](https://docs.vpndetection.io/get-started/production?utm_source=readme&utm_medium=referral&utm_campaign=sdk-nodejs-fastify) depends on what a wrong guess costs you.
 
 ## Don't refuse Google
 
