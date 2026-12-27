@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 2.0.3 are described by their release commits.
 
+## 3.0.9 - 2026-12-27
+
+### Fixes
+
+- Require vpndetection 6.4.2: recognize 4 more crawlers, expire cached answers on Workers, log a wrong base URL, and refuse a base URL with a login ([`7780a13`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/7780a13843fefb88bdbb85f6f25261fa7df9c88e))
+
 ## 3.0.8 - 2026-12-26
 
 ### Fixes
