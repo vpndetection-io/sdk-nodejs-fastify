@@ -2,6 +2,16 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 2.0.3 are described by their release commits.
 
+## 3.0.10 - 2026-12-28
+
+### Features
+
+- Require vpndetection 6.5.0: a proxy says how it matched, a rejecting onWarn or onError no longer ends the process, and allowBots knows five more crawlers ([`6ea4096`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/6ea40964d2e6c8ff46e7f239908e1ab20efbe834))
+
+### Fixes
+
+- An onWarn whose promise rejects no longer ends the process ([`ebfd958`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/ebfd95872987008da26e02a073d4315ae784cd5a))
+
 ## 3.0.9 - 2026-12-27
 
 ### Fixes
