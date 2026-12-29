@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff. Releases before 2.0.3 are described by their release commits.
 
+## 3.0.11 - 2026-12-29
+
+### Fixes
+
+- Require vpndetection 6.5.1: an address written with its port is checked, an async skip is obeyed, a base URL with an @ past its host is refused, and allowBots knows three more crawlers ([`2bc7bc0`](https://github.com/vpndetection-io/sdk-nodejs-fastify/commit/2bc7bc0bbb7ac7ad30fcbc754c444c66653b9f90))
+
 ## 3.0.10 - 2026-12-28
 
 ### Features
